@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Para ti — Cuenta conmigo</title>
+<style>
+  :root{
+    --bg1:#0f1b2d;
+    --bg2:#232a4a;
+    --card:#fff8f5;
+    --accent:#ff6b94;
+    --muted:#666;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter, "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;}
+  body{
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(255,107,148,0.06), transparent),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    width:100%;
+    max-width:820px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border-radius:18px;
+    padding:24px;
+    position:relative;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    overflow:hidden;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:12px;
+  }
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background: linear-gradient(135deg,#ff8db1,#ffd6e0);
+    display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;
+    box-shadow: 0 6px 18px rgba(255,107,148,0.12);
+  }
+  h1{font-size:1.25rem;margin:0}
+  p.lead{margin:6px 0 0;color:rgba(255,255,255,0.85);font-size:0.95rem}
+  .bg-hearts{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0.35}
+  .heart{position:absolute;font-size:18px;opacity:0.9;transform:translateY(0);animation:floatUp linear infinite}
+  @keyframes floatUp{
+    0%{transform:translateY(30vh) scale(0.9);opacity:0}
+    10%{opacity:0.7}
+    100%{transform:translateY(-40vh) scale(1);opacity:0}
+  }
+  .center{
+    display:flex;
+    gap:22px;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:2;
+  }
+  .text-block{flex:1 1 320px}
+  .text-block p{color:rgba(255,255,255,0.9);line-height:1.45}
+  .controls{flex:0 0 320px;background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:16px;border-radius:12px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.02)}
+  label{display:block;font-size:0.9rem;color:#fff;margin-bottom:8px}
+  input[type="password"]{
+    width:100%;padding:12px 14px;border-radius:10px;border:none;background:rgba(255,255,255,0.06);color:#fff;font-size:1rem;
+    outline:none;
+  }
+  .small{font-size:0.85rem;color:var(--muted);margin-top:8px}
+  .btn{
+    display:inline-block;margin-top:12px;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#ff9bbd);color:white;border:none;font-weight:600;cursor:pointer;
+    box-shadow: 0 8px 24px rgba(255,107,148,0.14);
+  }
+  .btn:active{transform:translateY(1px)}
+  .scene{position:relative;display:flex;align-items:center;justify-content:center;margin-top:18px}
+  .envelope{
+    width:220px;height:140px;background:linear-gradient(180deg,#ff9fb6,#ff6b94);
+    border-radius:10px;position:relative;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,0.35);
+    transform-origin:center center;transition:transform 0.6s ease;
+  }
+  .envelope .flap{
+    content:"";position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(180deg,#ffc3d0,#ff6b94);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transform-origin:50% 100%;
+    transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .envelope.open .flap{transform:translateY(-45px) rotateX(180deg)}
+  .envelope .paper-edge{position:absolute;left:12px;right:12px;top:18px;height:104px;border-radius:8px;background:rgba(255,255,255,0.9);display:none}
+  .envelope.open .paper-edge{display:block}
+  .letter-full{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.9);width:90%;max-width:720px;height:86%;background:var(--card);color:#222;border-radius:12px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,0.6);z-index:9999;display:none;overflow:auto;
+  }
+  .letter-full header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .letter-full h2{margin:0;color:var(--accent)}
+  .close{
+    background:transparent;border:none;font-size:1rem;color:var(--muted);cursor:pointer;
+  }
+  .letter-full .content{margin-top:14px;font-size:1.05rem;line-height:1.6;color:#333}
+  .error{color:#ffd0d8;margin-top:8px;font-size:0.9rem;display:none}
+  @media (max-width:640px){
+    .center{flex-direction:column-reverse;align-items:center}
+    .controls{width:100%}
+    .envelope{width:180px;height:120px}
+    .letter-full{height:88%}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="logo">💌</div>
+      <div>
+        <h1>Cuenta conmigo</h1>
+        <p class="lead">Siéntete segura: cuando estés lista, abre esta carta.</p>
+      </div>
+    </header>
+    <div class="bg-hearts" aria-hidden="true"></div>
+    <section class="center">
+      <div class="text-block">
+        <p>
+          Quería que supieras que no estás sola. Si hoy pesa todo un poco, aquí hay un abrazo reservado solo para ti.
+          Ingresa la clave que te di para ver la carta que preparé con todo mi cariño.
+        </p>
+        <div class="scene" aria-hidden="true">
+          <div id="envelopeBox" style="display:none">
+            <div class="envelope" id="envelope" aria-hidden="true">
+              <div class="flap"></div>
+              <div class="paper-edge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls" aria-labelledby="claveLabel">
+        <label id="claveLabel">Introduce la clave</label>
+        <input id="clave" type="password" placeholder="tu clave aquí" autocomplete="off" />
+        <div class="small">La clave es privada. Si no la tienes, dímelo más tarde.</div>
+        <button class="btn" id="checkBtn">Abrir carta</button>
+        <div class="error" id="errorMsg">Clave incorrecta. Intenta de nuevo.</div>
+      </div>
+    </section>
+  </div>
+  <div class="letter-full" id="fullLetter" role="dialog" aria-modal="true" aria-hidden="true">
+    <header>
+      <h2>Para ti, con todo mi cariño</h2>
+      <button class="close" id="closeLetter">Cerrar ✕</button>
+    </header>
+    <div class="content" id="letterContent">
+      <p>Bonita,</p>
+      <p>Si hoy las cosas no están bien, quiero que recuerdes algo muy simple pero verdadero: <strong>tienes mi apoyo incondicional</strong>. No tienes que cargar con todo sola. Puedes escribir, llorar, reír, o simplemente respirar —yo estoy aquí.</p>
+      <p>No tengo soluciones mágicas, pero sí un abrazo sincero, oídos que escuchan y ganas de ayudarte a construir días más tranquilos. Cuando quieras, te acompaño: caminando, hablando o en silencio.</p>
+      <p>Cuídate. Respira. Y guarda esto: no estás sola, nunca lo estarás si me dejas estar cerca.</p>
+      <p>Con cariño,</p>
+      <p><strong>Elar</strong></p>
+      <div style="margin-top:12px">
+        <button class="btn" id="playMusic">Reproducir música suave</button>
+      </div>
+    </div>
+  </div>
+  <audio id="audio" src="Reik.mp3"></audio>
+
+<script>
+  const bg = document.querySelector('.bg-hearts');
+  const heartEmojis = ['❤','💛','💜','💖'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('div');
+    s.className = 'heart';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = (70 + Math.random()*30) + 'vh';
+    s.style.fontSize = (12 + Math.random()*22) + 'px';
+    s.style.animationDuration = (6 + Math.random()*8) + 's';
+    s.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    bg.appendChild(s);
+  }
+  const correctKey = '1707'; // clave nueva
+  const checkBtn = document.getElementById('checkBtn');
+  const input = document.getElementById('clave');
+  const errorMsg = document.getElementById('errorMsg');
+  const envelopeBox = document.getElementById('envelopeBox');
+  const envelope = document.getElementById('envelope');
+  const fullLetter = document.getElementById('fullLetter');
+  const closeLetter = document.getElementById('closeLetter');
+  const audio = document.getElementById('audio');
+
+  function showEnvelope() {
+    envelopeBox.style.display = 'block';
+    envelope.style.transform = 'translateY(0) scale(1)';
+    envelope.style.opacity = '1';
+  }
+  function openEnvelopeThenLetter() {
+    envelope.classList.add('open');
+    setTimeout(() => {
+      fullLetter.style.display = 'block';
+      fullLetter.setAttribute('aria-hidden','false');
+      envelopeBox.style.display = 'none';
+    }, 700);
+  }
+  checkBtn.addEventListener('click', () => {
+    const val = input.value.trim();
+    if(!val){ errorMsg.textContent='Introduce la clave.'; errorMsg.style.display='block'; return; }
+    if(val === correctKey){
+      errorMsg.style.display='none';
+      showEnvelope();
+      setTimeout(()=> {
+        document.querySelector('.controls').style.display = 'none';
+        openEnvelopeThenLetter();
+      }, 400);
+    } else {
+      errorMsg.textContent='Clave incorrecta. Intenta de nuevo.';
+      errorMsg.style.display='block';
+    }
+  });
+  closeLetter.addEventListener('click', () => {
+    fullLetter.style.display='none';
+  });
+  document.getElementById('playMusic').addEventListener('click', () => {
+    audio.play();
+  });
+  input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') checkBtn.click();
+  });
+  envelope.addEventListener('click', () => {
+    if(fullLetter.style.display !== 'block') openEnvelopeThenLetter();
+  });
+</script>
+</body>
+</html>
